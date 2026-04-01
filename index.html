@@ -1,0 +1,101 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Passport Photo Maker</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  text-align: center;
+  background: #f4f4f4;
+}
+.container {
+  background: white;
+  padding: 20px;
+  margin: 20px auto;
+  width: 90%;
+  max-width: 500px;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+button {
+  padding: 10px 20px;
+  margin-top: 10px;
+  cursor: pointer;
+  border: none;
+  background: #007bff;
+  color: white;
+  border-radius: 5px;
+}
+canvas {
+  margin-top: 20px;
+  width: 100%;
+}
+</style>
+</head>
+<body><div class="container">
+  <h2>Passport Photo Maker</h2><input type="file" id="upload"><br><br>
+
+<label>Background:</label> <select id="bg"> <option value="white">White</option> <option value="blue">Blue</option> </select><br><br>
+
+<label>Number of Photos:</label> <select id="count"> <option value="4">4</option> <option value="6">6</option> <option value="8">8</option> </select><br><br>
+
+<button onclick="generate()">Generate A4 Photo</button>
+
+<canvas id="canvas"></canvas><br>
+
+<button onclick="downloadImage()">Download</button>
+
+</div><script>
+function generate() {
+  const file = document.getElementById('upload').files[0];
+  const count = document.getElementById('count').value;
+  const bgColor = document.getElementById('bg').value;
+
+  if (!file) {
+    alert("Please upload an image");
+    return;
+  }
+
+  const img = new Image();
+  img.onload = function() {
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    // A4 size in pixels
+    canvas.width = 2480;
+    canvas.height = 3508;
+
+    // Background color
+    if (bgColor === "blue") ctx.fillStyle = "#87CEEB";
+    else ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const photoW = 413;
+    const photoH = 531;
+
+    let x = 50;
+    let y = 50;
+
+    for (let i = 0; i < count; i++) {
+      ctx.drawImage(img, x, y, photoW, photoH);
+      x += photoW + 20;
+
+      if (x + photoW > canvas.width) {
+        x = 50;
+        y += photoH + 20;
+      }
+    }
+  };
+  img.src = URL.createObjectURL(file);
+}
+
+function downloadImage() {
+  const canvas = document.getElementById('canvas');
+  const link = document.createElement('a');
+  link.download = 'passport_photo.png';
+  link.href = canvas.toDataURL();
+  link.click();
+}
+</script></body>
+</html>
